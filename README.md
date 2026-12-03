@@ -86,6 +86,15 @@ The app runs as one Docker service plus a Postgres database.
 
 Render's free plan sleeps after 15 minutes without visits; the first open after that takes about a minute. The $7/month plan stays awake. Any Docker host works the same way (Railway, Fly.io, a small VPS with `docker compose up`).
 
+## News and market rates
+
+- **News tab:** pineapple, farming-and-schemes and world-market headlines from Google News RSS (free, no key), in Malayalam or English to match the app. The backend merges a few searches per topic, removes duplicates and caches for 30 minutes. Stories open on the publisher's site.
+- **Market card on the home screen:**
+  - your own Vazhakulam rate from the price diary, with the change over 2 weeks
+  - Kerala mandi rates for pineapple from the government Agmarknet feed on data.gov.in. This needs a free API key: register at https://data.gov.in, generate a key under My Account, and set it as `DATA_GOV_API_KEY`. Vazhakulam itself is not an Agmarknet market, so these are nearby mandis such as Aluva. Without a key, this box is hidden.
+  - recent pineapple headlines that quote a per-kg rate
+- **Insights:** price against its 30-day average, rent due this month, plots coming up for the flowering spray, and the most profitable plot per acre this year.
+
 ## How the crop calendar works
 
 The planting date is entered once. `backend/app/services/crop.py` works out the jobs from Kerala Agricultural University advice for Mauritius pineapple:
@@ -122,3 +131,5 @@ Every route except `/api/auth/login` and `/api/health` needs `Authorization: Bea
 | GET | /api/photos/{id} | the image |
 | GET | /api/dashboard | home screen: harvest estimate, stages, this week, alerts, tip |
 | GET | /api/weather?lat=&lng= | 7-day forecast |
+| GET | /api/news?topic=pineapple\|farming\|world&lang=en\|ml | latest headlines |
+| GET | /api/market | Kerala mandi rates and price headlines |

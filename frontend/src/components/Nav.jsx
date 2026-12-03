@@ -9,6 +9,7 @@ const TABS = [
   ['plots', 'list', 'Plots', 'തോട്ടം'],
   ['jobs', 'check', 'Jobs', 'ജോലി'],
   ['money', 'rupee', 'Money', 'കണക്ക്'],
+  ['news', 'news', 'News', 'വാർത്ത'],
 ]
 
 // Bottom tab bar on phones, left sidebar on laptops (see styles/layout.css).

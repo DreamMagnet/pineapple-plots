@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     # Built frontend (frontend/dist). When present, FastAPI serves the website too.
     frontend_dist: Path = BASE_DIR.parent / "frontend" / "dist"
     max_photo_px: int = 1600
+    # Free key from data.gov.in for Kerala mandi pineapple rates (optional)
+    data_gov_api_key: str | None = None
 
     @model_validator(mode="after")
     def require_real_secret(self):

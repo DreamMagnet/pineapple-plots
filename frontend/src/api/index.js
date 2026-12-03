@@ -43,3 +43,8 @@ export const dashboardApi = {
   get: () => request('/dashboard'),
   weather: (lat, lng) => request('/weather', { params: { lat, lng } }),
 }
+
+export const newsApi = {
+  list: (topic, lang) => request('/news', { params: { topic, lang } }),
+  market: () => request('/market'),
+}

@@ -5,9 +5,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Plot, Price
-from app.schemas.dashboard import Alert, Dashboard, Totals
+from app.schemas.dashboard import Alert, Dashboard, Insight, Totals
 from app.schemas.finance import PriceOut
-from app.services import crop
+from app.services import crop, money
 from app.services.plots import all_jobs, job_out
 
 
@@ -50,6 +50,8 @@ def build(db: Session, today: date) -> Dashboard:
             alerts.append(Alert(kind="harvest_after_lease", plot_id=j.plot_id, plot_name=j.plot_name,
                                 date=j.date.isoformat()))
 
+    insights = build_insights(db, plots, jobs, prices, today)
+
     located = next((p for p in plots if p.lat is not None and p.lng is not None), None)
     en, ml = crop.tip_of_week(today)
     return Dashboard(
@@ -62,7 +64,38 @@ def build(db: Session, today: date) -> Dashboard:
         stages=stages,
         this_week=[job_out(j) for j in this_week],
         alerts=alerts,
+        insights=insights,
         tip={"en": en, "ml": ml},
         weather_at={"plot_id": located.id, "plot_name": located.name, "lat": located.lat, "lng": located.lng}
         if located else None,
     )
+
+
+def build_insights(db: Session, plots: list[Plot], jobs: list[crop.Job], prices: list[Price],
+                   today: date) -> list[Insight]:
+    out: list[Insight] = []
+    recent = [float(p.rate_per_kg) for p in prices if (today - p.priced_on).days <= 30]
+    if len(recent) >= 3:
+        avg = sum(recent) / len(recent)
+        out.append(Insight(kind="price_vs_avg", value=round(recent[0] - avg, 1),
+                           extra={"latest": recent[0], "avg": round(avg, 1)}))
+
+    by_id = {p.id: p for p in plots}
+    rent = [j for j in jobs if j.type == crop.JobType.RENT and not j.done
+            and today - timedelta(days=30) <= j.date <= today + timedelta(days=30)]
+    if rent:
+        total = sum(float(by_id[j.plot_id].rent_per_year or 0) for j in rent)
+        out.append(Insight(kind="rent_due", value=total, extra={"plots": len(rent)}))
+
+    sprays = [j for j in jobs if j.type == crop.JobType.SPRAY and not j.done
+              and today - timedelta(days=14) <= j.date <= today + timedelta(days=30)]
+    if sprays:
+        plants = sum(by_id[j.plot_id].plant_count or 0 for j in sprays)
+        out.append(Insight(kind="sprays_due", value=len(sprays), extra={"plants": plants}))
+
+    rows = [r for r in money.summary(db, today.year).plots if r.per_acre is not None]
+    if len(rows) >= 2:
+        best = max(rows, key=lambda r: r.per_acre)
+        out.append(Insight(kind="best_plot", value=float(best.per_acre),
+                           extra={"plot_id": best.plot_id, "plot_name": best.plot_name}))
+    return out

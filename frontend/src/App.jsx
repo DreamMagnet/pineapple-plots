@@ -5,6 +5,7 @@ import HomePage from './features/home/HomePage'
 import JobsPage from './features/jobs/JobsPage'
 import MapPage from './features/map/MapPage'
 import MoneyPage from './features/money/MoneyPage'
+import NewsPage from './features/news/NewsPage'
 import PlotForm from './features/plots/PlotForm'
 import PlotPage from './features/plots/PlotPage'
 import PlotsPage from './features/plots/PlotsPage'
@@ -20,6 +21,7 @@ const ROUTES = {
   new: () => <PlotForm />,
   jobs: () => <JobsPage />,
   money: () => <MoneyPage />,
+  news: () => <NewsPage />,
 }
 const TAB_FOR = { plot: 'plots', edit: 'plots', new: 'plots' }
 

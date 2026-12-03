@@ -8,6 +8,8 @@ import { useLang } from '../../i18n/LangContext'
 import { STAGE } from '../../i18n/labels'
 import { fmt, today } from '../../lib/dates'
 import { num, rupees } from '../../lib/format'
+import Insights from './Insights'
+import MarketCard from './MarketCard'
 import WeatherCard from './WeatherCard'
 
 function Alert({ a, L, lang }) {
@@ -35,7 +37,6 @@ export default function HomePage() {
 
   const stageTotal = Object.values(d.stages).reduce((a, b) => a + b, 0)
   const price = d.latest_price, prev = d.previous_price
-  const change = price && prev ? Number(price.rate_per_kg) - Number(prev.rate_per_kg) : 0
   const sprayDue = d.this_week.some(j => j.type === 'spray')
 
   return (
@@ -59,6 +60,7 @@ export default function HomePage() {
             [num(d.totals.acres, 1), L('acres', 'ഏക്കർ')],
             [d.totals.plants >= 100000 ? (d.totals.plants / 100000).toFixed(1) + ' L' : num(d.totals.plants), L('plants', 'ചെടികൾ')],
           ]} />
+          <MarketCard price={price} previous={prev} />
           {stageTotal > 0 && <>
             <h2 className="sec">{L('Where each plot is', 'തോട്ടങ്ങൾ ഏത് ഘട്ടത്തിൽ')}</h2>
             <div className="stage">{Object.entries(d.stages).map(([k, n]) => <div key={k} style={{ width: `${n / stageTotal * 100}%`, background: STAGE[k][2] }} />)}</div>
@@ -72,9 +74,7 @@ export default function HomePage() {
             : <p className="muted">{L('Nothing due this week.', 'ഈ ആഴ്ച ജോലികൾ ഇല്ല.')}</p>}
           {d.this_week.length > 6 && <a className="link" href="#jobs">{L(`See all ${d.this_week.length}`, `എല്ലാം (${d.this_week.length})`)}</a>}
           <h2 className="sec">{L('Worth knowing', 'ശ്രദ്ധിക്കേണ്ടവ')}</h2>
-          {change !== 0 && <Card icon="rupee" color={change > 0 ? '#2f7d4f' : '#c2410c'}
-            title={change > 0 ? L(`Price up ₹${change}`, `വില ₹${change} കൂടി`) : L(`Price down ₹${-change}`, `വില ₹${-change} കുറഞ്ഞു`)}
-            sub={`${rupees(prev.rate_per_kg)} → ${rupees(price.rate_per_kg)} · ${price.market}`} />}
+          <Insights items={d.insights} />
           {d.alerts.map(a => <Alert key={a.kind + a.plot_id + a.date} a={a} L={L} lang={lang} />)}
           <div className="tip"><b>{L('Tip of the week', 'ഈ ആഴ്ചത്തെ ടിപ്പ്')}</b><br />{L(d.tip.en, d.tip.ml)}</div>
         </div>

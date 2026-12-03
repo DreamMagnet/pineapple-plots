@@ -8,3 +8,13 @@ export function leaseLeftText(left, L) {
   const y = left.years ? L(`${left.years} yr `, `${left.years} വർഷം `) : ''
   return y + L(`${left.months} mo`, `${left.months} മാസം`)
 }
+
+export function timeAgo(isoTime, L) {
+  if (!isoTime) return ''
+  const mins = Math.round((Date.now() - new Date(isoTime)) / 60000)
+  if (mins < 60) return L(`${Math.max(mins, 1)} min ago`, `${Math.max(mins, 1)} മിനിറ്റ് മുമ്പ്`)
+  const hrs = Math.round(mins / 60)
+  if (hrs < 24) return L(`${hrs} h ago`, `${hrs} മണിക്കൂർ മുമ്പ്`)
+  const days = Math.round(hrs / 24)
+  return L(days === 1 ? 'yesterday' : `${days} days ago`, days === 1 ? 'ഇന്നലെ' : `${days} ദിവസം മുമ്പ്`)
+}

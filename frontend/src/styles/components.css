@@ -706,3 +706,81 @@
 .hero.ended {
   background: #7a2d14;
 }
+
+/* market and news */
+.market {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  padding: 4px 14px 12px;
+  margin-bottom: 12px;
+}
+.market-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.mbox {
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 2px;
+}
+.mbox small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.mbox small.up {
+  color: var(--leaf2);
+}
+.mbox small.dn {
+  color: var(--red);
+}
+.mbox b {
+  font-size: 26px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.mbox b span {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.newslist {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.news {
+  display: grid;
+  gap: 4px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: inherit;
+  text-decoration: none;
+  margin-top: 8px;
+}
+.newslist .news {
+  margin-top: 0;
+}
+.news b {
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.news small {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.news:hover {
+  border-color: var(--leaf2);
+}

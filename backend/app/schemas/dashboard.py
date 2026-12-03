@@ -20,6 +20,12 @@ class Alert(BaseModel):
     kg: float | None = None
 
 
+class Insight(BaseModel):
+    kind: str  # price_vs_avg | rent_due | best_plot | sprays_due
+    value: float
+    extra: dict = {}
+
+
 class Dashboard(BaseModel):
     expected_kg_90d: float
     expected_value: float | None
@@ -29,5 +35,6 @@ class Dashboard(BaseModel):
     stages: dict[str, int]
     this_week: list[JobOut]
     alerts: list[Alert]
+    insights: list[Insight]
     tip: dict[str, str]
     weather_at: dict | None  # {plot_id, plot_name, lat, lng}
