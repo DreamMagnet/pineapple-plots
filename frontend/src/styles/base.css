@@ -1,0 +1,92 @@
+/* Colours, type and page basics. Phone first; laptop rules live in layout.css. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f8f5, #0b1510);
+  --card: light-dark(#fff, #121e17);
+  --ink: light-dark(#13211a, #e7efe9);
+  --muted: light-dark(#56685d, #9fb2a6);
+  --soft: light-dark(#e9f2ec, #1a2a20);
+  --rule: light-dark(#d9e5dd, #26392d);
+  --leaf: #1d5c38;
+  --leaf2: light-dark(#2f7d4f, #4fae74);
+  --gold: #f2b705;
+  --red: light-dark(#c2410c, #ff8a5c);
+  --navh: 64px;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 "Anek Malayalam",
+    system-ui,
+    sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+a {
+  color: var(--leaf2);
+}
+h1,
+h2 {
+  margin: 0;
+  line-height: 1.15;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 14px;
+}
+.late {
+  color: var(--red);
+}
+.up {
+  color: var(--leaf2);
+}
+.dn {
+  color: var(--red);
+}
+.pad {
+  padding: 12px 16px calc(var(--navh) + 24px + env(safe-area-inset-bottom));
+}
+.pad-x {
+  padding-inline: 16px;
+}
+.splash {
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--leaf);
+}
+.err {
+  background: color-mix(in srgb, var(--red) 15%, var(--card));
+  color: var(--ink);
+  padding: 10px 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.link {
+  background: none;
+  border: 0;
+  color: var(--leaf2);
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 6px 0;
+  font-size: 15px;
+}

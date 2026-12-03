@@ -1,58 +1,124 @@
 # Pineapple Plots
 
-A phone-first website for tracking leased pineapple plots: where each plot is on the map, the lease dates, the crop calendar (fertilizer, flowering spray, harvest, ratoon crops), rent, sales and costs. It works in Malayalam and English. It also works on a laptop, and can be added to a phone's home screen like an app.
+A phone-first web app for a pineapple farmer who leases land. It shows every leased plot on a map, counts down each lease, plans the crop jobs (fertilizer, flowering spray, harvest, ratoon crops), and keeps sales, costs and a price diary per plot. It works in Malayalam and English, on a phone or a laptop, and can be added to the phone's home screen like an app.
 
-## Try it without any setup
+- **Backend:** Python 3.13, FastAPI, SQLAlchemy 2, Alembic, Pydantic 2, JWT login
+- **Frontend:** React 19, Vite, Leaflet maps, installable PWA
+- **Database:** SQLite on your computer, PostgreSQL in production
+- **One deploy:** FastAPI serves both the API (`/api`) and the built website
 
-If the database keys are not set, the app runs in **demo mode** with 5 sample plots. Changes are kept only in that browser. You can also add `?demo` to the address to force demo mode.
+## Project layout
 
 ```
+backend/
+  app/
+    main.py            FastAPI app; serves the API and the built website
+    cli.py             admin commands: create-user, seed
+    core/              settings (env vars) and security (passwords, tokens)
+    db/                SQLAlchemy base and session
+    models/            database tables: plots, job_done, sales, expenses, prices, photos, users
+    schemas/           Pydantic request and response shapes
+    services/          business logic: crop calendar, dashboard, money, weather, photos
+    api/
+      deps.py          shared dependencies (database session, signed-in user, today)
+      router.py        mounts every route under /api
+      routes/          auth, plots, jobs, finance, photos, dashboard
+  alembic/             database migrations
+  tests/               pytest: crop calendar and API
+frontend/
+  src/
+    api/               fetch client and one module per backend area
+    auth/              login state
+    i18n/              language switch and shared Malayalam/English labels
+    hooks/             useApi (load + reload), useRoute (hash routes)
+    components/        shared UI: nav, top bar, job row, map layers, chart, photos
+    features/          one folder per screen: home, map, plots, jobs, money, auth
+    lib/               dates, number formatting, map helpers
+    styles/            base, layout, components
+Dockerfile             builds the website and runs FastAPI in one image
+docker-compose.yml     the same, with a local Postgres
+render.yaml            one-click deploy to Render
+```
+
+## Run it on your computer
+
+You need Python 3.13 and Node 22.
+
+```bash
+# 1. Backend (http://localhost:8000, API docs at /api/docs)
+cd backend
+python3.13 -m venv .venv
+source .venv/bin/activate              # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+cp .env.example .env
+alembic upgrade head                   # create the tables
+python -m app.cli create-user you@example.com --name "Your name"
+python -m app.cli seed                 # optional: 5 sample plots
+uvicorn app.main:app --reload
+
+# 2. Frontend, in a second terminal (http://localhost:5173)
+cd frontend
 npm install
 npm run dev
 ```
 
-## Setup (about 15 minutes, all free)
+The Vite dev server forwards `/api` to the backend, so open http://localhost:5173 and sign in.
 
-### 1. Database: Supabase
-1. Sign up at https://supabase.com and create a new project (region: Mumbai). Save the database password somewhere safe.
-2. Open **SQL Editor > New query**, paste everything from `supabase/schema.sql`, and press **Run**.
-3. Go to **Authentication > Sign In / Providers** and turn **off** "Allow new users to sign up", so only people you add can log in.
-4. Go to **Authentication > Users > Add user** and create a login (email and password) for yourself and for Appa. Tick "Auto confirm user".
-5. Go to **Project Settings > API** and copy the **Project URL** and the **anon public** key. You need them in step 2.
+Run the checks:
 
-The free plan pauses a project after a week with no visits. Opening the dashboard and pressing "Restore" wakes it up; daily use keeps it awake.
+```bash
+cd backend && pytest && ruff check .
+cd frontend && npm run build
+```
 
-### 2. Website: Netlify
-1. Sign up at https://netlify.com with your GitHub account.
-2. **Add new site > Import an existing project > GitHub**, then pick `pineapple-plots`.
-3. The build settings come from `netlify.toml`, so leave them as they are.
-4. Under **Site configuration > Environment variables**, add:
-   - `VITE_SUPABASE_URL` = the Project URL
-   - `VITE_SUPABASE_ANON_KEY` = the anon public key
-5. Deploy. You get a link like `https://pineapple-plots.netlify.app`. You can rename it under Site configuration.
+## Put it online (free)
 
-Any change pushed to GitHub is published automatically.
+The app runs as one Docker service plus a Postgres database.
 
-### 3. On Appa's phone
-Open the link in Chrome, sign in, then tap the menu (⋮) and choose **Add to Home screen**. It opens full screen like an app.
+1. **Database:** create a free Postgres at https://neon.tech (region: Singapore or Mumbai). Copy the connection string (`postgresql://...`).
+2. **App:** at https://render.com choose **New > Blueprint**, pick this repo, and paste the connection string as `DATABASE_URL`. `SECRET_KEY` is generated for you. Render builds the Dockerfile; migrations run on every start.
+3. **Logins:** in Render, open the service's **Shell** and run:
+   ```bash
+   python -m app.cli create-user appa@example.com --name Appa
+   ```
+   Do the same for each family member. There is no public sign-up.
+4. Open the Render link on your father's phone in Chrome, sign in, then **⋮ > Add to Home screen**.
+
+Render's free plan sleeps after 15 minutes without visits; the first open after that takes about a minute. The $7/month plan stays awake. Any Docker host works the same way (Railway, Fly.io, a small VPS with `docker compose up`).
 
 ## How the crop calendar works
 
-You enter the planting date once. Following Kerala Agricultural University advice for Mauritius pineapple, the app plans:
+The planting date is entered once. `backend/app/services/crop.py` works out the jobs from Kerala Agricultural University advice for Mauritius pineapple:
 
 | Job | When |
 |---|---|
-| Fertilizer (N + K) | Every 2 months from month 2, up to harvest |
+| Fertilizer (N + K) | Every 2 months from month 2, up to the first harvest |
 | Mealy bug check | About day 100 |
-| Flowering spray | About 7.5 months after planting, in dry weather |
+| Flowering spray | About 7.5 months after planting (228 days), in dry weather |
 | Harvest | 132 days after the spray |
-| Ratoon crops (years 2 and 3) | Spray a year after the last one; 3 fertilizer doses and a pest check before it |
+| Ratoon crops, years 2 and 3 | Spray a year after the last one, with 3 fertilizer doses and a pest check before it |
 | Rent | Every year on the lease start date |
 | Lease reminders | 180, 90 and 30 days before the end |
 
-When the flowering spray is ticked as done, the harvest date moves to 132 days after the real spray date. If a harvest would fall after the lease ends, the app warns you so you can ask the owner for extra months.
+Only the ticks are stored (`job_done`), so changing a plot's dates updates its whole calendar. Ticking the spray moves the harvest to 132 days after the real spray date. A harvest that falls after the lease ends is flagged so the owner can be asked for a few extra months.
 
-The harvest estimate is plant count × kg per plant (default 1.3 kg, changeable per plot), lowered to 80% and 60% in ratoon years. Weather comes from Open-Meteo (free, no key) at the plot's location. Prices are typed in by hand, because there is no reliable free feed of Vazhakulam rates.
+The harvest estimate is plant count × kg per plant (1.3 kg by default, set per plot), at 80% and 60% in the ratoon years. Weather comes from Open-Meteo (free, no key) through the backend. Prices are typed in by hand, because there is no reliable free feed of Vazhakulam rates. Directions open Google Maps with a plain link, so there is no Google API key or bill.
 
-## Built with
-React, Vite, Leaflet (OpenStreetMap and Esri satellite maps), Supabase (database, login and photos) and vite-plugin-pwa. Directions open in Google Maps with a plain link, so there is no Google API key or bill.
+## API
+
+Every route except `/api/auth/login` and `/api/health` needs `Authorization: Bearer <token>`. Interactive docs: `/api/docs`.
+
+| Method | Path | What it does |
+|---|---|---|
+| POST | /api/auth/login | email + password (form) → token |
+| GET | /api/auth/me | the signed-in user |
+| GET, POST | /api/plots | list (with lease status and crop stage) / create |
+| GET, PUT, DELETE | /api/plots/{id} | one plot with its full calendar and money totals |
+| GET | /api/jobs?ahead=14&behind=60 | jobs across all plots |
+| POST, DELETE | /api/jobs/done | tick / untick a job |
+| GET, POST | /api/sales, /api/expenses, /api/prices | money records (filter by `plot_id`) |
+| GET | /api/money/summary?year= | income, costs, profit per plot and per acre |
+| GET, POST | /api/plots/{id}/photos | list / upload (resized to 1600 px JPEG) |
+| GET | /api/photos/{id} | the image |
+| GET | /api/dashboard | home screen: harvest estimate, stages, this week, alerts, tip |
+| GET | /api/weather?lat=&lng= | 7-day forecast |

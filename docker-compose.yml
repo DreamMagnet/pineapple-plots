@@ -1,0 +1,21 @@
+# Run everything locally with Postgres:  docker compose up --build   then open http://localhost:8000
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: pineapple
+      POSTGRES_PASSWORD: pineapple
+      POSTGRES_DB: pineapple
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://pineapple:pineapple@db:5432/pineapple
+      SECRET_KEY: local-docker-secret-change-me-0123456789
+    depends_on:
+      - db
+volumes:
+  pgdata:
